@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN PANEL</title>
+    <style>
+        body { background: #000; color: #39ff14; font-family: monospace; padding: 15px; margin: 0; }
+        .panel { border: 1px solid #39ff14; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #39ff14; }
+        h2 { text-align: center; font-size: 1.1rem; border-bottom: 1px solid #39ff14; padding-bottom: 10px; }
+        input, select { width: 100%; padding: 10px; margin: 10px 0; background: #111; border: 1px solid #39ff14; color: #39ff14; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #39ff14; color: #000; font-weight: bold; border: none; cursor: pointer; border-radius: 5px; }
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 10px; }
+        th, td { border: 1px solid #39ff14; padding: 5px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="panel">
+        <h2>> WINGO_ADMIN_V1</h2>
+        <input type="text" id="devId" placeholder="DEVICE ID">
+        <div style="display:flex; gap:5px;">
+            <input type="number" id="dur" value="1" style="width:40%">
+            <select id="unit"><option value="h">HOURS</option><option value="d">DAYS</option></select>
+        </div>
+        <button onclick="save()">APPROVE USER</button>
+        <table border="1"><thead><tr><th>ID</th><th>EXPIRY</th><th>X</th></tr></thead><tbody id="list"></tbody></table>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script>
+        const config = {
+          apiKey: "AIzaSyB3ylahvVaE1aXy3JTfUAtwM_24rOltFUk",
+          databaseURL: "https://myadminpanel-f0c94-default-rtdb.firebaseio.com",
+          projectId: "myadminpanel-f0c94"
+        };
+        firebase.initializeApp(config);
+        const db = firebase.database();
+
+        function save() {
+            const id = document.getElementById('devId').value;
+            const v = parseInt(document.getElementById('dur').value);
+            const u = document.getElementById('unit').value;
+            let exp = new Date();
+            if(u=='h') exp.setHours(exp.getHours()+v); else exp.setDate(exp.getDate()+v);
+
+            db.ref('users/'+id).set({id:id, expiry:exp.getTime(), status:"ACTIVE"})
+            .then(()=> alert("Success!"));
+        }
+
+        db.ref('users').on('value', s => {
+            let h = "";
+            s.forEach(c => {
+                let d = c.val();
+                h += `<tr><td>${d.id}</td><td>${new Date(d.expiry).toLocaleString()}</td>
+                <td><button style="background:red;color:#fff;border:none" onclick="db.ref('users/${d.id}').remove()">X</button></td></tr>`;
+            });
+            document.getElementById('list').innerHTML = h;
+        });
+    </script>
+</body>
+</html>
